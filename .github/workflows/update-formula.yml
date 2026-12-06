@@ -16,6 +16,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -44,10 +48,19 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          # Wait for GitHub to finish generating the release tarball.
-          sleep 15
-          SHA256=$(curl -fsSL "https://github.com/dimcher/claude-ctx-guard/archive/refs/tags/v${VERSION}.tar.gz" | sha256sum | awk '{print $1}')
+          # Fetch the release tarball with retries: GitHub needs a moment to
+          # generate it for a brand-new tag. Validate the hash format before
+          # trusting it.
           URL_NEW="https://github.com/dimcher/claude-ctx-guard/archive/refs/tags/v${VERSION}.tar.gz"
+          SHA256=""
+          for i in 1 2 3 4 5 6; do
+            SHA256=$(curl -fsSL "$URL_NEW" | sha256sum | awk '{print $1}') && \
+              echo "$SHA256" | grep -Eq '^[0-9a-f]{64}$' && break
+            SHA256=""
+            echo "Attempt $i failed; retrying in 15s..."
+            sleep 15
+          done
+          [ -n "$SHA256" ] || { echo "Could not fetch a valid tarball hash for v${VERSION}"; exit 1; }
           FORMULA=claude-ctx-guard.rb
           sed -i "s|^  url .*|  url \"${URL_NEW}\"|" "$FORMULA"
           if grep -q '^  sha256 "' "$FORMULA"; then
