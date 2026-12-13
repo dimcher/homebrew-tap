@@ -1,9 +1,9 @@
 class ClaudeCtxGuard < Formula
   desc "Smart auto-compaction hooks for Claude Code"
   homepage "https://github.com/dimcher/claude-ctx-guard"
-  url "https://github.com/dimcher/claude-ctx-guard/archive/refs/tags/v0.626.1.tar.gz"
-  sha256 "c36ded1f2e8007939b9122c6ec861c512b9d23faffb3fc5d07cebe6172abffa8"
-  version "0.626.1"
+  url "https://github.com/dimcher/claude-ctx-guard/archive/refs/tags/v0.626.2.tar.gz"
+  sha256 "58c39004d2866496053a9cc5360da31456f3e17300f53cfb8cdabdadd67a821d"
+  version "0.626.2"
   head "https://github.com/dimcher/claude-ctx-guard.git", branch: "main"
 
   depends_on "python@3"
