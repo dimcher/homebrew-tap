@@ -9,12 +9,12 @@ class ClaudeCtxGuard < Formula
   depends_on "python@3"
 
   def install
-    # Install hook scripts with correct filenames
+    # Install all hook scripts from the source tree
     (libexec/"hooks").mkpath
-    %w[idle-compact context-guard context-guard-filter ctxwarn
-       mlx-signal-collector calibrate-thresholds health-dashboard].each do |hook_name|
-      (libexec/"hooks"/hook_name).write(File.read("hooks/#{hook_name}"))
-      chmod 0755, libexec/"hooks"/hook_name
+    Dir["hooks/*"].each do |hook_file|
+      name = File.basename(hook_file)
+      (libexec/"hooks"/name).write(File.read(hook_file))
+      chmod 0755, libexec/"hooks"/name
     end
 
     # Install utility scripts
