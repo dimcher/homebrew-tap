@@ -6,6 +6,11 @@ class ContextGuard < Formula
   version "0.639.0"
   head "https://github.com/dimcher/context-guard.git", branch: "main"
 
+  bottle do
+    rebuild 1
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "50b805d6abd341b046cdeb9a080ce654e809b46e28e6ec97c06eaf19ee1a7ca6"
+  end
+
   depends_on "python@3"
 
   def install
