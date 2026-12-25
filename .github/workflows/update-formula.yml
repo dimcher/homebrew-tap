@@ -1,6 +1,6 @@
 name: Update formula
 
-# Triggered by repository_dispatch from dimcher/claude-ctx-guard's auto-release
+# Triggered by repository_dispatch from dimcher/context-guard's auto-release
 # workflow. Updates the formula (and a @versioned copy) in this tap repo using
 # this repo's own GITHUB_TOKEN — no PAT, so no expiry to babysit.
 
@@ -36,7 +36,7 @@ jobs:
       - name: Skip if formula already at this version
         id: gate
         run: |
-          if grep -q "archive/refs/tags/v${{ steps.v.outputs.version }}.tar.gz" claude-ctx-guard.rb; then
+          if grep -q "archive/refs/tags/v${{ steps.v.outputs.version }}.tar.gz" context-guard.rb; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Formula already at this version."
           else
@@ -51,7 +51,7 @@ jobs:
           # Fetch the release tarball with retries: GitHub needs a moment to
           # generate it for a brand-new tag. Validate the hash format before
           # trusting it.
-          URL_NEW="https://github.com/dimcher/claude-ctx-guard/archive/refs/tags/v${VERSION}.tar.gz"
+          URL_NEW="https://github.com/dimcher/context-guard/archive/refs/tags/v${VERSION}.tar.gz"
           SHA256=""
           for i in 1 2 3 4 5 6; do
             SHA256=$(curl -fsSL "$URL_NEW" | sha256sum | awk '{print $1}') && \
@@ -61,7 +61,7 @@ jobs:
             sleep 15
           done
           [ -n "$SHA256" ] || { echo "Could not fetch a valid tarball hash for v${VERSION}"; exit 1; }
-          FORMULA=claude-ctx-guard.rb
+          FORMULA=context-guard.rb
           sed -i "s|^  url .*|  url \"${URL_NEW}\"|" "$FORMULA"
           if grep -q '^  sha256 "' "$FORMULA"; then
             sed -i "s|^  sha256 .*|  sha256 \"${SHA256}\"|" "$FORMULA"
@@ -75,8 +75,8 @@ jobs:
           fi
 
           # Versioned copy so old releases stay installable:
-          # brew install dimcher/tap/claude-ctx-guard@VERSION
-          VERSIONED="claude-ctx-guard@${VERSION}.rb"
+          # brew install dimcher/tap/context-guard@VERSION
+          VERSIONED="context-guard@${VERSION}.rb"
           cp "$FORMULA" "$VERSIONED"
           CLASS=$(sed -n 's/^class \([A-Za-z0-9]*\) < Formula/\1/p' "$FORMULA" | head -1)
           NEWCLASS="${CLASS}AT$(echo "$VERSION" | tr '.' '_')"
@@ -90,6 +90,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add claude-ctx-guard.rb "claude-ctx-guard@${VERSION}.rb"
-          git commit -m "claude-ctx-guard v${VERSION}"
+          git add context-guard.rb "context-guard@${VERSION}.rb"
+          git commit -m "context-guard v${VERSION}"
           git push
