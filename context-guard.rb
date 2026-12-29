@@ -1,9 +1,9 @@
 class ContextGuard < Formula
   desc "Smart auto-compaction hooks for Claude Code"
   homepage "https://github.com/dimcher/context-guard"
-  url "https://github.com/dimcher/context-guard/archive/refs/tags/v0.640.0.tar.gz"
-  sha256 "f979b5cf05a00ab06a25db18b44faf788a5d3fcc61bab2dc31d962839800965c"
-  version "0.640.0"
+  url "https://github.com/dimcher/context-guard/archive/refs/tags/v0.640.1.tar.gz"
+  sha256 "f5ad5022b3b5717ce3357872478473a0dd571595cde0abb42a47ece6f8bbce57"
+  version "0.640.1"
   head "https://github.com/dimcher/context-guard.git", branch: "main"
 
   bottle do
